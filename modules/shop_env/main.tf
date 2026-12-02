@@ -70,3 +70,14 @@ module "k3s" {
 #   - name    = "<each.value>.<var.lab_domain>"  เช่น user07-dev.irobiz.net
 #   - type "A", content = local.origin_ip, proxied = var.dns_proxied
 #   - ttl = 1 (automatic: บังคับเมื่อ proxied) และ comment = "ShopLab <student_id> <env> (terraform)"
+resource "cloudflare_dns_record" "shop" {
+  for_each = local.records
+
+  zone_id = var.cloudflare_zone_id
+  name    = "${each.value}.${var.lab_domain}"
+  type    = "A"
+  content = local.origin_ip
+  proxied = var.dns_proxied
+  ttl     = 1
+  comment = "ShopLab ${var.student_id} ${var.env} (terraform)"
+}
